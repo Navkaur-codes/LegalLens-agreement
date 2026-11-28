@@ -66,3 +66,14 @@ export function sourceLocation(source) {
 export function documentLabel(document) {
   return `${document.filename} · ${document.pages} page${document.pages === 1 ? "" : "s"}`;
 }
+
+/** The notice period's value from the key terms, or null. Used for the stat tiles. */
+export function noticeValue(brief) {
+  const term = brief.overview.key_terms.find((item) => /notice/i.test(item.term));
+  return term ? term.value || null : null;
+}
+
+/** Clauses to review plus missing or unclear items: everything worth clarifying before signing. */
+export function pointsToClarify(brief) {
+  return brief.clauses_to_review.length + brief.action_plan.missing_or_unclear.length;
+}

@@ -6,6 +6,7 @@
 import { postJson, postJsonForBlob } from "./api.js";
 import { $, el } from "./dom.js";
 import { keyPoints, speechScript, translateRequest } from "./listen-text.js";
+import { toast } from "./toast.js";
 
 let brief = null;
 let language = "en";
@@ -115,6 +116,7 @@ async function play() {
     audio.set(language, url);
     showAudio(url);
     setStatus("Audio ready.");
+    toast("Audio ready");
     $("listen-audio").play().catch(() => {}); // autoplay may be blocked; the controls are visible
   } catch (error) {
     showError(error.message);

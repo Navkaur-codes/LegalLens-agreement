@@ -3,8 +3,16 @@
  */
 
 import { renderActionPlan } from "./action-plan.js";
-import { CATEGORY_LABELS, TOPIC_LABELS, documentLabel, verificationStats } from "./brief.js";
+import {
+  CATEGORY_LABELS,
+  TOPIC_LABELS,
+  documentLabel,
+  noticeValue,
+  pointsToClarify,
+  verificationStats,
+} from "./brief.js";
 import { $, el, emptyMessage } from "./dom.js";
+import { setEvidencePages } from "./evidence.js";
 import { OFFER_KIND_LABELS } from "./offers.js";
 import { sourceBlock } from "./source.js";
 import { selectTab } from "./tabs.js";
@@ -92,19 +100,51 @@ function renderClauses(items) {
   }
 }
 
-function renderStats(brief) {
+const SHORT_OFFER_KINDS = { employment: "Job offer", internship: "Internship", campus_placement: "Campus placement", other: "Other" };
+
+function tile(label, value, className = "") {
+  const box = el("div", `stat-tile ${className}`.trim());
+  const text = el("p", value.length > 16 ? "stat-tile-value is-long" : "stat-tile-value", value);
+  box.append(el("p", "stat-tile-label", label), text);
+  return box;
+}
+
+/** Key numbers at the top of the brief. The in-hand tile is filled in once the salary is calculated. */
+function renderTiles(brief) {
   const { total, verified } = verificationStats(brief);
-  $("stat-terms").textContent = brief.overview.key_terms.length;
-  $("stat-resp").textContent = brief.responsibilities.length;
-  $("stat-clauses").textContent = brief.clauses_to_review.length;
-  $("stat-missing").textContent = brief.action_plan.missing_or_unclear.length;
-  $("stat-verified").textContent = `${verified} / ${total}`;
-  $("verified-progress").max = Math.max(total, 1);
-  $("verified-progress").value = verified;
+  const salaryTile = tile("In-hand / month", "", "stat-tile-accent");
+  salaryTile.id = "tile-salary";
+  salaryTile.lastChild.replaceChildren(tileButton("Calculate →"));
+  $("stat-tiles").replaceChildren(
+    tile("Offer type", SHORT_OFFER_KINDS[brief.overview.offer_kind ?? "employment"]),
+    tile("Notice period", noticeValue(brief) || "Not stated"),
+    tile("To clarify", `${pointsToClarify(brief)} items`, "stat-tile-warn"),
+    tile("Sources verified", `${verified} / ${total}`, verified === total ? "stat-tile-ok" : ""),
+    salaryTile,
+  );
+}
+
+function tileButton(text) {
+  const button = el("button", "tile-action", text);
+  button.type = "button";
+  button.id = "tile-salary-btn";
+  return button;
+}
+
+/** Fill the in-hand tile once the salary estimate is known (or offer a retry button). */
+export function setSalaryTile(text, asButton = false) {
+  const value = document.querySelector("#tile-salary .stat-tile-value");
+  if (!value) return;
+  if (asButton) value.replaceChildren(tileButton(text));
+  else value.textContent = text;
 }
 
 export function renderBrief(brief) {
+  setEvidencePages(brief.page_texts);
   $("doc-meta").textContent = documentLabel(brief.document);
+  $("print-doc").textContent = documentLabel(brief.document);
+  $("print-date").textContent = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+  renderTiles(brief);
   $("demo-banner").hidden = !brief.is_demo;
   $("mock-banner").hidden = brief.is_demo || !brief.is_mock;
   $("verification-note").textContent = brief.verification_note;
@@ -114,6 +154,5 @@ export function renderBrief(brief) {
   renderResponsibilities(brief.responsibilities);
   renderClauses(brief.clauses_to_review);
   renderActionPlan(brief);
-  renderStats(brief);
   selectTab($("tab-overview"), false);
 }

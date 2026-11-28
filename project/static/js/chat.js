@@ -11,6 +11,19 @@ import { sourceBlock } from "./source.js";
 let context = null; // { file, isDemo } for the current brief
 let busy = false;
 
+function bubbleRow(child) {
+  const row = el("div", "chat-row");
+  row.append(el("span", "chat-avatar", "LL"), child);
+  return row;
+}
+
+function typingIndicator() {
+  const dots = el("div", "card chat-answer typing");
+  dots.setAttribute("aria-label", "Searching your document");
+  dots.append(el("span", "typing-dot"), el("span", "typing-dot"), el("span", "typing-dot"));
+  return bubbleRow(dots);
+}
+
 function answerCard(answer) {
   const card = el("article", "card chat-answer");
   const status = answerStatus(answer);
@@ -24,7 +37,7 @@ function answerCard(answer) {
   if (answer.is_mock && !answer.is_demo) {
     card.append(el("p", "aside-note", "Mock mode: answers quote the best-matching passage instead of using AI."));
   }
-  return card;
+  return bubbleRow(card);
 }
 
 function showError(message) {
@@ -48,13 +61,20 @@ async function ask(question) {
   body.append("question", question);
   if (!context.isDemo) body.append("file", context.file);
   const log = $("chat-log");
+  const asked = el("p", "chat-question", question);
+  const typing = typingIndicator();
+  log.append(asked, typing);
+  $("chat-input").value = "";
+  typing.scrollIntoView({ block: "nearest", behavior: "smooth" });
   try {
     const answer = await postForm(context.isDemo ? "/api/chat/sample" : "/api/chat", body);
-    log.append(el("p", "chat-question", answer.question), answerCard(answer));
-    $("chat-input").value = "";
+    typing.replaceWith(answerCard(answer));
     $("chat-status").textContent = "Answer ready.";
     log.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" });
   } catch (error) {
+    typing.remove();
+    asked.remove();
+    $("chat-input").value = question; // give the question back so it can be retried
     showError(error.message);
     $("chat-status").textContent = "";
   } finally {

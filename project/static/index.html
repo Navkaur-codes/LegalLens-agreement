@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LegalLens — Offer Letter Explainer</title>
   <meta name="description" content="Understand your offer letter, internship offer or employment agreement with a plain-language, source-verified brief, an in-hand salary estimate and answers to your questions.">
-  <meta name="theme-color" content="#0b1f3a">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1f3a'/%3E%3Ccircle cx='14' cy='14' r='7' fill='none' stroke='%23d9a441' stroke-width='3'/%3E%3Cpath d='M19 19l7 7' stroke='%23d9a441' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#6e1a26">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236e1a26'/%3E%3Ccircle cx='14' cy='14' r='7' fill='none' stroke='%23c9a227' stroke-width='3'/%3E%3Cpath d='M19 19l7 7' stroke='%23c9a227' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="js/main.js"></script>
 </head>
@@ -83,20 +83,20 @@
           <div class="hero-preview" aria-hidden="true">
             <div class="preview-window">
               <div class="preview-bar"><span></span><span></span><span></span><em>Your document brief</em></div>
-              <div class="preview-tabs"><b>Overview</b><i>Responsibilities</i><i>Clauses to Review</i></div>
-              <div class="preview-card">
-                <p class="preview-label">Notice period</p>
-                <p class="preview-value">60 days after confirmation</p>
-                <p class="preview-badge ok">✓ Source verified · Page 1</p>
+              <div class="preview-tiles">
+                <div><small>In-hand / month</small><b>₹74,800</b></div>
+                <div><small>Notice</small><b>60 days</b></div>
+                <div><small>Verified</small><b class="ok">26 / 26</b></div>
               </div>
               <div class="preview-card">
                 <p class="preview-label">Service bond</p>
-                <p class="preview-value">24 months · training cost</p>
-                <p class="preview-quote">“…shall pay the Company INR 1,50,000 towards training costs…”</p>
+                <p class="preview-value">24 months · up to ₹1,50,000</p>
+                <p class="preview-badge ok">✓ Source verified · Page 1</p>
               </div>
-              <div class="preview-card small">
-                <p class="preview-label">Question to ask HR</p>
-                <p class="preview-text">How exactly is the amount reduced for months served?</p>
+              <div class="preview-doc">
+                <p class="preview-label">Your document · page 1</p>
+                <p class="preview-text">…If the Employee resigns before completing 24 months, <mark>the Employee shall pay the
+                  Company INR 1,50,000</mark> towards training costs…</p>
               </div>
             </div>
           </div>
@@ -152,6 +152,25 @@
           <li><strong>Verified</strong> Quotes are checked against your PDF</li>
           <li><strong>Private</strong> Files are never stored</li>
         </ul>
+
+        <section class="sample-strip" aria-labelledby="sample-title">
+          <div>
+            <h2 id="sample-title">Try it with fictional documents</h2>
+            <p>No upload and no AI calls: see a full brief or a side-by-side comparison instantly.</p>
+          </div>
+          <div class="sample-actions">
+            <button class="btn btn-primary" type="button" data-sample="brief">Sample brief</button>
+            <button class="btn btn-ghost" type="button" data-sample="compare">Sample comparison</button>
+          </div>
+        </section>
+
+        <section class="tech-strip" aria-labelledby="tech-title">
+          <h2 id="tech-title">Built with</h2>
+          <ul class="tech-list">
+            <li>Python</li><li>FastAPI</li><li>Pydantic</li><li>Groq LLM</li><li>Prompt engineering</li>
+            <li>RAG (BM25)</li><li>gTTS</li><li>PyMuPDF</li><li>pytest</li>
+          </ul>
+        </section>
       </div>
     </section>
 
@@ -161,16 +180,28 @@
         <div class="spinner" aria-hidden="true"></div>
         <h2 id="loading-title">Preparing your brief</h2>
         <p id="loading-step" class="visually-hidden" role="status" aria-live="polite">Reading document…</p>
+        <div class="loading-track" aria-hidden="true"><span id="loading-bar" class="loading-fill"></span></div>
         <ol id="loading-steps" class="loading-steps" aria-hidden="true">
           <li>Reading your document</li>
           <li>Analysing clauses</li>
           <li>Verifying sources</li>
         </ol>
       </div>
+      <div class="skeleton-grid" aria-hidden="true">
+        <div class="skeleton-card"><span class="sk sk-sm"></span><span class="sk sk-lg"></span><span class="sk"></span></div>
+        <div class="skeleton-card"><span class="sk sk-sm"></span><span class="sk sk-lg"></span><span class="sk"></span></div>
+        <div class="skeleton-card"><span class="sk sk-sm"></span><span class="sk sk-lg"></span><span class="sk"></span></div>
+      </div>
     </section>
 
     <!-- ============ Results view ============ -->
     <section id="results-view" class="view" hidden aria-labelledby="results-title">
+      <div class="print-cover" aria-hidden="true">
+        <p class="print-brand">LegalLens</p>
+        <p class="print-kind">Offer letter brief</p>
+        <p class="print-meta"><span id="print-doc"></span> · Prepared on <span id="print-date"></span></p>
+        <p class="print-meta">Final project, Gen AI with Python training · Every quote is checked against the document</p>
+      </div>
       <div class="results-band">
         <div class="container results-head">
           <div>
@@ -189,23 +220,6 @@
       </div>
 
       <div class="container results-grid">
-        <aside class="summary-panel" aria-label="Document summary">
-          <div class="card">
-            <h2 class="aside-title">At a glance</h2>
-            <dl class="stats">
-              <div><dt>Key terms</dt><dd id="stat-terms">0</dd></div>
-              <div><dt>Responsibilities</dt><dd id="stat-resp">0</dd></div>
-              <div><dt>Clauses to review</dt><dd id="stat-clauses">0</dd></div>
-              <div><dt>Points to clarify</dt><dd id="stat-missing">0</dd></div>
-            </dl>
-            <div class="verify-meter">
-              <p class="verify-label"><span>Sources verified</span><strong id="stat-verified">0 / 0</strong></p>
-              <progress id="verified-progress" max="1" value="0" aria-label="Share of sources verified"></progress>
-            </div>
-            <p id="verification-note" class="aside-note"></p>
-          </div>
-        </aside>
-
         <div class="results-main">
           <div id="demo-banner" class="alert alert-demo" hidden>
             <strong>Demonstration result — fictional document.</strong>
@@ -215,6 +229,9 @@
             <strong>Placeholder result — AI analysis is off (mock mode).</strong>
             This is fixed demo content, not an analysis of your file, so its sources may not match your document.
           </div>
+
+          <div id="stat-tiles" class="stat-tiles" aria-label="Key numbers"></div>
+          <p id="verification-note" class="aside-note verification-note"></p>
 
           <div class="tabs" role="tablist" aria-label="Brief sections">
             <button class="tab" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true">Overview</button>
@@ -267,7 +284,7 @@
 
             <div class="plan-grid">
               <section class="card plan-section" aria-labelledby="checklist-title">
-                <h3 id="checklist-title" class="plan-title">Dates &amp; deadlines checklist</h3>
+                <h3 id="checklist-title" class="plan-title">Dates &amp; deadlines timeline</h3>
                 <ul id="plan-checklist" class="checklist"></ul>
               </section>
               <section class="card plan-section" aria-labelledby="steps-title">
@@ -363,9 +380,14 @@
           </p>
         </form>
 
-        <div id="compare-loading" class="card loading-inline" hidden>
-          <div class="spinner" aria-hidden="true"></div>
-          <p role="status">Reading both offers and checking every quote…</p>
+        <div id="compare-loading" hidden>
+          <div class="card loading-inline">
+            <div class="spinner" aria-hidden="true"></div>
+            <p role="status">Reading both offers and checking every quote…</p>
+          </div>
+          <div class="skeleton-table" aria-hidden="true">
+            <span class="sk"></span><span class="sk"></span><span class="sk"></span><span class="sk"></span><span class="sk"></span>
+          </div>
         </div>
 
         <div id="compare-results" hidden>
@@ -378,6 +400,7 @@
             Uploaded files get the facts of the fictional samples, so this is not an analysis of your files.
           </div>
           <p id="compare-note" class="aside-note"></p>
+          <div id="compare-summary" class="diff-summary"></div>
           <div class="table-wrap">
             <table class="compare-table">
               <caption class="visually-hidden">The two offers side by side</caption>
@@ -402,6 +425,21 @@
       </div>
     </section>
   </main>
+
+  <dialog id="evidence-dialog" class="evidence-dialog" aria-labelledby="evidence-title">
+    <div class="evidence-head">
+      <div>
+        <p class="eyebrow">Evidence from your document</p>
+        <h2 id="evidence-title">Page 1</h2>
+        <p id="evidence-section" class="evidence-section"></p>
+      </div>
+      <button id="evidence-close" class="btn btn-ghost btn-sm" type="button">Close</button>
+    </div>
+    <p id="evidence-status" class="evidence-status"></p>
+    <div id="evidence-text" class="evidence-text" tabindex="0"></div>
+  </dialog>
+
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
 
   <footer class="site-footer">
     <div class="container footer-inner">

@@ -162,6 +162,9 @@ class BriefResponse(VerifiedBrief):
     is_mock: bool = False  # True when produced by the mock generator, not a live AI analysis
     verification_note: str = VERIFICATION_NOTE
     disclaimer: str = DISCLAIMER
+    # Each page's extracted text, sent back only to the user's own browser so the evidence view can highlight a
+    # quote in context. Never stored or logged.
+    page_texts: list[str] = Field(default_factory=list)
 
 
 class ClientConfig(BaseModel):

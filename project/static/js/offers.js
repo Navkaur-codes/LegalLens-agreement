@@ -90,3 +90,30 @@ export function answerStatus(answer) {
   if (answer.grounded) return { verified: true, text: "Backed by a verified quote" };
   return { verified: false, text: "No verified quote: check the document yourself" };
 }
+
+/**
+ * Where the annual CTC goes, for the salary chart: [{ key, label, amount, percent }], largest share first
+ * after "in-hand". Empty when there is no breakdown to draw (stipend-only or no figures).
+ */
+export function salarySegments(estimate) {
+  if (!estimate.annual_ctc || (estimate.basis !== "components" && estimate.basis !== "stated_ctc")) return [];
+  const inHand =
+    estimate.annual_fixed_pay - estimate.annual_employee_pf - estimate.annual_professional_tax - estimate.annual_income_tax;
+  const parts = [
+    { key: "inhand", label: "In-hand pay", amount: inHand },
+    { key: "tax", label: "Income tax", amount: estimate.annual_income_tax },
+    { key: "pf", label: "Your PF", amount: estimate.annual_employee_pf },
+    { key: "pt", label: "Professional tax", amount: estimate.annual_professional_tax },
+    { key: "employer", label: "Employer PF, gratuity, insurance", amount: estimate.annual_employer_contributions },
+    { key: "variable", label: "Variable pay (if earned)", amount: estimate.annual_variable_pay },
+  ];
+  return parts
+    .filter((part) => part.amount > 0)
+    .map((part) => ({ ...part, percent: Math.round((part.amount / estimate.annual_ctc) * 1000) / 10 }));
+}
+
+/** How many comparison rows differ and how many match. */
+export function diffSummary(rows) {
+  const differ = rows.filter((row) => row.differs).length;
+  return { differ, same: rows.length - differ, total: rows.length };
+}

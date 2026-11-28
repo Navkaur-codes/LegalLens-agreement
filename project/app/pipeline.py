@@ -29,7 +29,13 @@ def build_brief(
 
     grounded = ground_brief(llm_brief, document.pages)
     meta = _meta(document, filename)
-    return BriefResponse(**grounded.model_dump(), document=meta, is_demo=is_demo, is_mock=generator.is_mock)
+    return BriefResponse(
+        **grounded.model_dump(),
+        document=meta,
+        is_demo=is_demo,
+        is_mock=generator.is_mock,
+        page_texts=document.pages,
+    )
 
 
 def build_salary_report(

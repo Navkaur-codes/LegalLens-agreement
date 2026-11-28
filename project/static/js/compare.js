@@ -6,7 +6,8 @@
 import { postForm } from "./api.js";
 import { sourceLocation } from "./brief.js";
 import { $, el } from "./dom.js";
-import { groupRows } from "./offers.js";
+import { diffSummary, groupRows } from "./offers.js";
+import { toast } from "./toast.js";
 
 const files = { a: null, b: null };
 
@@ -54,6 +55,12 @@ function renderComparison(result) {
   $("compare-demo-banner").hidden = !result.is_demo;
   $("compare-mock-banner").hidden = result.is_demo || !result.is_mock;
   $("compare-note").textContent = result.compare_note;
+  const { differ, same, total } = diffSummary(result.rows);
+  const summary = $("compare-summary");
+  summary.replaceChildren(
+    el("span", "diff-chip diff-chip-differ", `${differ} of ${total} differ`),
+    el("span", "diff-chip diff-chip-same", `${same} the same`),
+  );
   $("compare-verification").textContent = result.verification_note;
 
   const body = $("compare-rows");
@@ -69,7 +76,7 @@ function renderComparison(result) {
       const tr = el("tr", row.differs ? "differs" : "same");
       const label = el("th", null, row.label);
       label.scope = "row";
-      if (!row.differs) label.append(el("span", "tag same-tag", "Same"));
+      label.append(row.differs ? el("span", "tag differ-tag", "Differs") : el("span", "tag same-tag", "Same"));
       tr.append(label, cell(row.a), cell(row.b));
       body.append(tr);
     }
@@ -91,6 +98,7 @@ async function requestComparison(url, body) {
   $("compare-sample-btn").disabled = true;
   try {
     renderComparison(await postForm(url, body));
+    toast("Comparison ready");
     $("compare-results").scrollIntoView({ block: "start", behavior: "smooth" });
   } catch (error) {
     showError(error.message);

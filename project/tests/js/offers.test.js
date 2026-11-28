@@ -6,9 +6,11 @@ import {
   COMPONENT_KIND_LABELS,
   OFFER_KIND_LABELS,
   answerStatus,
+  diffSummary,
   formatINR,
   groupRows,
   salaryBreakdown,
+  salarySegments,
   salarySources,
 } from "../../static/js/offers.js";
 
@@ -81,4 +83,23 @@ test("labels cover every value the server can send", () => {
   for (const kind of ["employment", "internship", "campus_placement", "other"]) assert.ok(OFFER_KIND_LABELS[kind]);
   const kinds = ["basic", "hra", "allowance", "other_fixed", "employer_pf", "gratuity", "insurance", "variable"];
   for (const kind of [...kinds, "one_time", "stipend", "other"]) assert.ok(COMPONENT_KIND_LABELS[kind], kind);
+});
+
+test("salarySegments splits the CTC into shares that add up to 100%", () => {
+  const segments = salarySegments({ ...estimate, annual_income_tax: 50000 });
+  assert.equal(segments[0].key, "inhand");
+  assert.ok(!segments.some((s) => s.amount <= 0), "zero parts are left out");
+  const total = segments.reduce((sum, s) => sum + s.amount, 0);
+  assert.equal(total, estimate.annual_ctc);
+  assert.ok(Math.abs(segments.reduce((sum, s) => sum + s.percent, 0) - 100) < 0.5);
+});
+
+test("salarySegments is empty without a CTC breakdown", () => {
+  assert.deepEqual(salarySegments({ basis: "stipend", annual_ctc: null }), []);
+  assert.deepEqual(salarySegments({ basis: "none", annual_ctc: null }), []);
+});
+
+test("diffSummary counts differing and matching rows", () => {
+  assert.deepEqual(diffSummary([{ differs: true }, { differs: false }, { differs: true }]), { differ: 2, same: 1, total: 3 });
+  assert.deepEqual(diffSummary([]), { differ: 0, same: 0, total: 0 });
 });

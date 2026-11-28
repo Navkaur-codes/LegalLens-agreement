@@ -4,7 +4,7 @@
  */
 
 import { $, el, emptyMessage } from "./dom.js";
-import { COMPONENT_KIND_LABELS, PERIOD_LABELS, formatINR, salaryBreakdown } from "./offers.js";
+import { COMPONENT_KIND_LABELS, PERIOD_LABELS, formatINR, salaryBreakdown, salarySegments } from "./offers.js";
 import { sourceBlock } from "./source.js";
 
 function headline(estimate) {
@@ -33,6 +33,33 @@ function headline(estimate) {
     facts.append(item);
   }
   card.append(facts);
+  return card;
+}
+
+/** A stacked bar of where the annual CTC goes. Widths are set through the CSSOM, which the CSP allows. */
+function chart(estimate) {
+  const segments = salarySegments(estimate);
+  if (!segments.length) return null;
+  const card = el("div", "card salary-chart");
+  card.append(el("h3", "plan-title", "Where your CTC goes (per year)"));
+  const bar = el("div", "ctc-bar");
+  bar.setAttribute("role", "img");
+  bar.setAttribute("aria-label", segments.map((s) => `${s.label} ${s.percent}%`).join(", "));
+  const legend = el("ul", "ctc-legend");
+  for (const segment of segments) {
+    const part = el("span", `ctc-part seg-${segment.key}`);
+    part.style.width = `${segment.percent}%`;
+    part.title = `${segment.label}: ${formatINR(segment.amount)} (${segment.percent}%)`;
+    bar.append(part);
+    const item = el("li");
+    item.append(
+      el("span", `ctc-swatch seg-${segment.key}`),
+      el("span", "ctc-label", segment.label),
+      el("span", "ctc-amount", `${formatINR(segment.amount)} · ${segment.percent}%`),
+    );
+    legend.append(item);
+  }
+  card.append(bar, legend);
   return card;
 }
 
@@ -103,6 +130,8 @@ export function renderSalary(report) {
   const root = $("salary-content");
   root.replaceChildren(); // the demo / mock-mode banners above the tabs already cover this tab
   root.append(headline(report.estimate));
+  const graph = chart(report.estimate);
+  if (graph) root.append(graph);
   const table = breakdown(report.estimate);
   if (table) root.append(table);
 

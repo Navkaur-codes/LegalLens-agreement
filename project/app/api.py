@@ -126,9 +126,10 @@ def create_brief(
 
 
 @router.post("/brief/sample", response_model=BriefResponse, tags=["Brief"])
-def sample_brief() -> BriefResponse:
+def sample_brief(settings: Settings = Depends(get_settings)) -> BriefResponse:
     """Return the committed demo brief for the fictional sample. Never calls the AI service."""
-    return load_sample_brief()
+    pages = _read_sample(SAMPLE_PDF_PATH, settings).pages
+    return load_sample_brief().model_copy(update={"page_texts": pages})
 
 
 @lru_cache

@@ -29,6 +29,19 @@ Students and employees in India often sign job offers, internship offers, campus
 | **Swagger API docs** | Interactive docs at **`/docs`** to try every endpoint | — |
 | **Demo without an API key** | **View sample brief**, **View sample comparison** and sample chat use fictional documents | No AI calls at all |
 
+### The interface
+
+A "Campus" theme (university maroon, gold, ivory and serif headings), built for presenting the project:
+
+- **Evidence view:** every finding, salary figure and chat citation has a *View in document* button that opens the page of your PDF with the exact quote highlighted. It is the trust rule below, made visible.
+- **Stat tiles** at the top of the brief: offer type, notice period, items to clarify, sources verified, and in-hand pay (calculated on demand).
+- **Salary chart:** a stacked bar showing where the CTC goes (in-hand pay, tax, PF, employer contributions, variable pay).
+- **Deadlines timeline** in the Action Plan, colour-coded by deadline, date and notice.
+- **Smarter comparison:** "8 of 15 differ" summary chips, and differing rows highlighted.
+- **Chat bubbles** with a typing indicator and clickable page citations.
+- **Branded report:** *Download brief* prints a cover page (document, date, project), every tab on its own page, the sources and the disclaimer.
+- **Polish:** a progress bar with skeleton cards while loading, toast notifications, gentle animations (switched off when the system asks for reduced motion), and a home page with one-click samples and a "Built with" strip.
+
 ### The trust rule behind every feature
 
 Every finding, answer and amount carries a **source** (page, section and a verbatim quote) with a badge:
@@ -147,8 +160,8 @@ Translations are machine translations. The English brief and the original docume
 ### Automated tests
 
 ```bash
-pytest --cov           # 151 backend tests, ~99% coverage (CI fails below 95%)
-npm test               # 27 frontend unit tests (Node's built-in runner, no dependencies)
+pytest --cov           # 154 backend tests, ~99% coverage (CI fails below 95%)
+npm test               # 37 frontend unit tests (Node's built-in runner, no dependencies)
 ruff check .           # lint, including bandit security rules
 ruff format --check .  # formatting
 ```
@@ -159,6 +172,7 @@ All tests use mock or fake LLM clients and make **no network calls**. They cover
 - **Amount parsing:** `6,00,000`, `1.5 lakh`, `12 LPA`, `25k`
 - BM25 chunking and retrieval
 - The comparison table
+- **Evidence highlighting:** quote matching across line breaks, curly quotes and dashes, with page correction (every quote in the sample brief is found)
 - **Translation and audio:** English needs no AI call, mock and Groq translations, a fake gTTS (no network), parallel speech joined in the right order, the audio switch
 - **Every endpoint,** including that the sample endpoints never call the AI
 - Rate limits, Swagger and its CSP
@@ -273,7 +287,9 @@ app/
   errors.py         User-facing error types → HTTP status
 static/
   index.html · styles.css
-  js/  main.js (wiring) · api.js · dom.js · tabs.js · brief.js and offers.js (pure helpers, unit-tested)
+  js/  main.js (wiring) · api.js · dom.js · tabs.js · toast.js
+       brief.js · offers.js · highlight.js (pure helpers, unit-tested)
+       evidence.js (evidence view dialog)
        listen-text.js (pure helpers) · render.js · action-plan.js · source.js · salary.js · chat.js
        compare.js · listen.js
 samples/
@@ -293,7 +309,7 @@ tests/
 - **No document text or questions in logs,** only counts, sizes and timings.
 - **Secrets stay on the server.** `GROQ_API_KEY` is read from the environment, and `.env` is gitignored.
 - **Limits before any AI call** (size, pages, characters, question length) and per-IP rate limits for each feature.
-- **Safe rendering** with `textContent`. A strict Content-Security-Policy (`default-src 'self'`) covers the app; only `/docs` may load Swagger's CDN assets.
+- **Safe rendering** with `textContent`; the evidence highlight is a `<mark>` element built in the DOM, never an HTML string. Page text is returned only to the user's own browser for the evidence view and is never stored or logged. A strict Content-Security-Policy (`default-src 'self'`) covers the app; only `/docs` may load Swagger's CDN assets.
 - **Prompt-injection defences:** delimited document text, a "treat as data" rule in every prompt, strict output schemas, and server-side verification of every quote.
 - **Audio privacy:** only the short summary text goes to Google's text-to-speech service; the document never does. The page says so next to the Play button, and `ENABLE_TTS=false` turns audio off.
 

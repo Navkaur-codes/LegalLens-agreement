@@ -1,9 +1,11 @@
 /**
- * The source block shown on every finding: verification badge, page/section and verbatim quote.
+ * The source block shown on every finding: verification badge, page/section, verbatim quote, and a
+ * "View in document" button that opens the evidence view with the quote highlighted.
  */
 
 import { sourceLocation } from "./brief.js";
 import { el } from "./dom.js";
+import { evidenceButton } from "./evidence.js";
 
 export function sourceBlock(source) {
   const wrap = el("div", "source");
@@ -17,6 +19,8 @@ export function sourceBlock(source) {
   );
   const location = sourceLocation(source);
   if (location) head.append(el("span", "source-location", location));
+  const button = evidenceButton(source);
+  if (button) head.append(button);
   wrap.append(head);
 
   if (source.quote) wrap.append(el("blockquote", "source-quote", `“${source.quote}”`));

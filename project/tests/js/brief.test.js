@@ -8,6 +8,8 @@ import {
   allFindings,
   checklistItems,
   documentLabel,
+  noticeValue,
+  pointsToClarify,
   questionGroups,
   questionsAsText,
   sourceLocation,
@@ -84,4 +86,10 @@ test("the committed sample brief is fully verified", () => {
   const { total, verified } = verificationStats(sample);
   assert.ok(total > 0);
   assert.equal(verified, total);
+});
+
+test("noticeValue and pointsToClarify feed the stat tiles", () => {
+  assert.equal(noticeValue(sample), "15 days during probation; 60 days after confirmation");
+  assert.equal(noticeValue({ overview: { key_terms: [] } }), null);
+  assert.equal(pointsToClarify(makeBrief()), 3);
 });

@@ -182,3 +182,16 @@ def test_missing_sample_returns_503(client, monkeypatch, tmp_path):
         api.load_sample_brief.cache_clear()
 
     assert response.status_code == 503
+
+
+def test_brief_returns_page_texts_for_the_evidence_view(client, sample_pdf):
+    brief = _upload(client, sample_pdf).json()
+    assert len(brief["page_texts"]) == brief["document"]["pages"] == 2
+    assert "7. Service Bond" in brief["page_texts"][0]
+
+
+def test_sample_brief_includes_the_sample_page_texts(client):
+    brief = client.post("/api/brief/sample").json()
+    assert len(brief["page_texts"]) == 2
+    quote = brief["clauses_to_review"][0]["source"]["quote"]
+    assert any(" ".join(quote.split())[:30] in " ".join(page.split()) for page in brief["page_texts"])

@@ -2,24 +2,28 @@
  * Action Plan tab: deadlines checklist, next steps, missing or unclear information, and consolidated questions.
  */
 
-import { checklistItems, questionGroups, questionsAsText } from "./brief.js";
+import { CATEGORY_LABELS, checklistItems, questionGroups, questionsAsText } from "./brief.js";
 import { $, el, emptyMessage } from "./dom.js";
 import { sourceBlock } from "./source.js";
+import { toast } from "./toast.js";
 
 function renderChecklist(brief) {
   const list = $("plan-checklist");
   list.replaceChildren();
   const items = checklistItems(brief);
   if (!items.length) list.append(emptyMessage("No dates or deadlines were identified.", "li"));
+  // A vertical timeline: one dot per date, deadline or notice period, in the order the document states them.
   for (const item of items) {
     const box = el("input");
     box.type = "checkbox";
     const text = el("span", "check-text");
-    text.append(el("strong", null, item.title));
+    const head = el("span", "timeline-head");
+    head.append(el("strong", null, item.title), el("span", `tag tag-${item.category}`, CATEGORY_LABELS[item.category]));
+    text.append(head);
     if (item.timing) text.append(el("span", "check-timing", item.timing));
     const label = el("label", "check-item");
     label.append(box, text);
-    const row = el("li");
+    const row = el("li", `timeline-item dot-${item.category}`);
     row.append(label);
     list.append(row);
   }
@@ -70,6 +74,7 @@ export async function copyQuestions(brief) {
   try {
     await navigator.clipboard.writeText(questionsAsText(brief));
     $("copy-status").textContent = "Questions copied to your clipboard.";
+    toast("Questions copied to your clipboard");
   } catch {
     $("copy-status").textContent = "Copying is not available in this browser. Please select the questions and copy them.";
   }

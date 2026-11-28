@@ -6,11 +6,15 @@ import { copyQuestions } from "./action-plan.js";
 import { fetchConfig, postBrief, postForm } from "./api.js";
 import { resetChat, setupChat } from "./chat.js";
 import { setupCompare } from "./compare.js";
+import { setupEvidence } from "./evidence.js";
 import { resetListen, setAudioEnabled, setupListen } from "./listen.js";
+import { formatINR } from "./offers.js";
 import { $ } from "./dom.js";
-import { renderBrief } from "./render.js";
+import { verificationStats } from "./brief.js";
+import { renderBrief, setSalaryTile } from "./render.js";
 import { clearSalary, renderSalary } from "./salary.js";
 import { setupTabs } from "./tabs.js";
+import { toast } from "./toast.js";
 
 const LOADING_STEPS = ["Reading document…", "Analysing clauses…", "Verifying sources…"];
 const LOADING_STEP_MS = 1800;
@@ -104,6 +108,7 @@ function showLoadingStep(step) {
   [...$("loading-steps").children].forEach((item, index) => {
     item.dataset.state = index < step ? "done" : index === step ? "active" : "pending";
   });
+  $("loading-bar").style.width = `${Math.round(((step + 1) / (LOADING_STEPS.length + 1)) * 100)}%`;
 }
 
 function startLoading() {
@@ -136,6 +141,8 @@ async function requestBrief(url, body) {
     state.salaryRequested = false;
     resetChat(state.briefFile, state.brief.is_demo);
     resetListen(state.brief);
+    const { total, verified } = verificationStats(state.brief);
+    toast(`Brief ready · ${verified} of ${total} sources verified`);
     showView("results");
     $("results-title").focus({ preventScroll: true });
   } catch (error) {
@@ -174,11 +181,17 @@ async function loadSalary() {
     body = new FormData();
     body.append("file", state.briefFile);
   }
+  setSalaryTile("Calculating…");
   try {
-    renderSalary(await postForm(url, body));
+    const report = await postForm(url, body);
+    renderSalary(report);
     $("salary-status").textContent = "";
+    const monthly = report.estimate.monthly_in_hand;
+    setSalaryTile(monthly ? formatINR(monthly) : "Not available");
+    toast("Salary estimate ready");
   } catch (error) {
     state.salaryRequested = false; // allow a retry by reopening the tab
+    setSalaryTile("Try again →", true);
     $("salary-status").textContent = "";
     $("salary-error").textContent = error.message;
     $("salary-error").hidden = false;
@@ -194,6 +207,21 @@ function init() {
   setupChat();
   setupCompare();
   setupListen();
+  setupEvidence();
+  // The in-hand stat tile: calculate the salary without leaving the current tab.
+  $("stat-tiles").addEventListener("click", (event) => {
+    if (event.target.closest("#tile-salary-btn")) loadSalary();
+  });
+  for (const button of document.querySelectorAll("[data-sample]")) {
+    button.addEventListener("click", () => {
+      if (button.dataset.sample === "compare") {
+        showView("compare");
+        $("compare-sample-btn").click();
+      } else {
+        requestBrief("/api/brief/sample");
+      }
+    });
+  }
   document.addEventListener("tab-selected", (event) => {
     if (event.target.id === "tab-salary") loadSalary();
   });
