@@ -1,0 +1,66 @@
+{
+  "is_employment_document": true,
+  "offer_kind": "campus_placement",
+  "employer": "Sample Softworks Private Limited",
+  "terms": {
+    "role": {
+      "value": "Graduate Engineer Trainee, Cloud Services team",
+      "source": {"page": 1, "section": "1. Position and Joining", "quote": "The Candidate is offered the position of Graduate Engineer Trainee in the Cloud Services team."}
+    },
+    "location": {
+      "value": "Mohali; transferable within India",
+      "source": {"page": 1, "section": "7. Working Hours and Location", "quote": "The Company may transfer the Candidate to any of its offices in India based on business needs."}
+    },
+    "start_date": {
+      "value": "2 August 2027 (if degree completed with no backlogs)",
+      "source": {"page": 1, "section": "1. Position and Joining", "quote": "The expected date of joining is 2 August 2027 at the Mohali office."}
+    },
+    "duration": {
+      "value": "6-month pre-joining internship from 1 February 2027",
+      "source": {"page": 1, "section": "2. Pre-Joining Internship", "quote": "The Candidate may join a pre-joining internship from 1 February 2027 for a duration of six months."}
+    },
+    "probation": {
+      "value": "3 months training, then 6 months probation",
+      "source": {"page": 1, "section": "4. Training and Probation", "quote": "The Candidate shall undergo a training period of three months followed by a probation period of six months from the date of joining."}
+    },
+    "notice_period": {
+      "value": "30 days during probation; 90 days after confirmation",
+      "source": {"page": 1, "section": "6. Notice Period", "quote": "After confirmation, the notice period is 90 days."}
+    },
+    "bond": {
+      "value": "12 months after training; INR 75,000",
+      "source": {"page": 1, "section": "5. Training Commitment", "quote": "The Candidate agrees to serve the Company for at least 12 months after completing training."}
+    },
+    "working_hours": {
+      "value": "8 hours a day, 5 days a week; rotational shifts",
+      "source": {"page": 1, "section": "7. Working Hours and Location", "quote": "The normal working hours are eight hours per day, five days a week."}
+    },
+    "leave": {
+      "value": "21 days a year after confirmation",
+      "source": {"page": 1, "section": "8. Leave", "quote": "The Candidate is entitled to 21 days of paid leave per calendar year after confirmation."}
+    }
+  },
+  "stated_ctc": {
+    "amount": 1360860,
+    "period": "annual",
+    "source": {"page": 2, "section": "Annexure A - Salary Structure", "quote": "Total Cost to Company: INR 13,60,860 per annum"}
+  },
+  "components": [
+    {"name": "Basic Salary", "kind": "basic", "amount": 600000, "period": "annual",
+     "source": {"page": 2, "section": "Annexure A - Salary Structure", "quote": "Basic Salary: INR 6,00,000 per annum"}},
+    {"name": "House Rent Allowance", "kind": "hra", "amount": 300000, "period": "annual",
+     "source": {"page": 2, "section": "Annexure A - Salary Structure", "quote": "House Rent Allowance: INR 3,00,000 per annum"}},
+    {"name": "Special Allowance", "kind": "allowance", "amount": 240000, "period": "annual",
+     "source": {"page": 2, "section": "Annexure A - Salary Structure", "quote": "Special Allowance: INR 2,40,000 per annum"}},
+    {"name": "Employer Provident Fund", "kind": "employer_pf", "amount": 72000, "period": "annual",
+     "source": {"page": 2, "section": "Annexure A - Salary Structure", "quote": "Employer Contribution to Provident Fund: INR 72,000 per annum"}},
+    {"name": "Gratuity", "kind": "gratuity", "amount": 28860, "period": "annual",
+     "source": {"page": 2, "section": "Annexure A - Salary Structure", "quote": "Gratuity: INR 28,860 per annum"}},
+    {"name": "Performance Linked Variable Pay", "kind": "variable", "amount": 120000, "period": "annual",
+     "source": {"page": 2, "section": "Annexure A - Salary Structure", "quote": "Performance Linked Variable Pay (at 100% target): INR 1,20,000 per annum"}},
+    {"name": "Joining Bonus", "kind": "one_time", "amount": 50000, "period": "one_time",
+     "source": {"page": 2, "section": "Annexure A - Salary Structure", "quote": "One-time Joining Bonus: INR 50,000, payable with the first salary"}},
+    {"name": "Internship Stipend", "kind": "stipend", "amount": 25000, "period": "monthly",
+     "source": {"page": 1, "section": "2. Pre-Joining Internship", "quote": "During the internship the Candidate shall receive a stipend of INR 25,000 per month."}}
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "is_employment_document": true,
+  "offer_kind": "employment",
+  "employer": "Example Technologies Private Limited",
+  "terms": {
+    "role": {
+      "value": "Software Engineer, Product Engineering team",
+      "source": {"page": 1, "section": "1. Position and Start Date", "quote": "The Employee is appointed as Software Engineer in the Product Engineering team."}
+    },
+    "location": {
+      "value": "Bengaluru; transferable within India",
+      "source": {"page": 1, "section": "4. Working Hours and Location", "quote": "The Company may transfer the Employee to any of its offices or client locations in India."}
+    },
+    "start_date": {
+      "value": "1 July 2026",
+      "source": {"page": 1, "section": "1. Position and Start Date", "quote": "The Employee shall join the Company on 1 July 2026 at the Bengaluru office."}
+    },
+    "probation": {
+      "value": "6 months (can be extended by 3 months)",
+      "source": {"page": 1, "section": "3. Probation", "quote": "The Employee shall be on probation for a period of six months from the date of joining."}
+    },
+    "notice_period": {
+      "value": "60 days after confirmation; 15 days during probation",
+      "source": {"page": 1, "section": "8. Notice Period and Resignation", "quote": "After confirmation, either party may terminate this Agreement by giving 60 days written notice."}
+    },
+    "bond": {
+      "value": "24 months; INR 1,50,000, reduced pro-rata",
+      "source": {"page": 1, "section": "7. Service Bond", "quote": "The Employee agrees to serve the Company for a minimum period of 24 months from the date of joining."}
+    },
+    "non_compete": {
+      "value": "12 months after leaving, competitors in India",
+      "source": {"page": 2, "section": "12. Non-Compete and Non-Solicitation", "quote": "For a period of 12 months after leaving the Company, the Employee shall not join or work for any competitor of the Company in India."}
+    },
+    "working_hours": {
+      "value": "9 hours a day incl. 1-hour break, 5 days a week",
+      "source": {"page": 1, "section": "4. Working Hours and Location", "quote": "The normal working hours are nine hours per day, including a one hour break, five days a week."}
+    },
+    "leave": {
+      "value": "18 days a year",
+      "source": {"page": 1, "section": "5. Leave", "quote": "The Employee is entitled to 18 days of paid leave per calendar year, credited on a pro-rata basis."}
+    }
+  },
+  "stated_ctc": {
+    "amount": 900000,
+    "period": "annual",
+    "source": {"page": 1, "section": "2. Compensation", "quote": "The Employee shall receive a total cost to company of INR 9,00,000 per annum, payable monthly after applicable deductions."}
+  },
+  "components": []
+}
