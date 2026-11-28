@@ -17,6 +17,8 @@ SAMPLE_OFFER_B_PATH = SAMPLES_DIR / "sample_campus_offer.pdf"
 # Mock outputs for the offer-facts extractor (salary estimate and comparison).
 MOCK_FACTS_A_PATH = SAMPLES_DIR / "mock_facts_agreement.json"
 MOCK_FACTS_B_PATH = SAMPLES_DIR / "mock_facts_campus_offer.json"
+# Pre-written Hindi translation of the sample brief (mock mode).
+MOCK_TRANSLATIONS_PATH = SAMPLES_DIR / "mock_translations.json"
 
 
 class Settings(BaseSettings):
@@ -45,6 +47,7 @@ class Settings(BaseSettings):
     rate_limit_requests: int = 5  # POST /api/brief
     tool_rate_limit_requests: int = 5  # POST /api/salary and /api/compare
     chat_rate_limit_requests: int = 20  # POST /api/chat
+    listen_rate_limit_requests: int = 20  # POST /api/translate and /api/speech
     rate_limit_window_s: int = 600
 
     # Chat ("ask your document").
@@ -52,6 +55,9 @@ class Settings(BaseSettings):
 
     # Swagger UI at /docs and the OpenAPI schema at /openapi.json.
     enable_docs: bool = True
+
+    # Read-aloud audio with gTTS (sends only the summary text to Google's text-to-speech service).
+    enable_tts: bool = True
 
     @property
     def max_file_bytes(self) -> int:

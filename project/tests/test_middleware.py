@@ -18,3 +18,9 @@ def test_missing_content_length_is_rejected(settings):
 def test_malformed_content_length_is_rejected(settings):
     error = upload_size_error("12abc", settings)
     assert error is not None and error.status_code == 400
+
+
+def test_frontend_files_are_revalidated_on_every_load(client):
+    for path in ("/", "/js/main.js", "/js/listen.js", "/styles.css"):
+        assert client.get(path).headers["cache-control"] == "no-cache", path
+    assert "cache-control" not in client.get("/api/health").headers

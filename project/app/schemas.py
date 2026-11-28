@@ -172,3 +172,4 @@ class ClientConfig(BaseModel):
     max_chars: int
     max_question_chars: int
     llm_mode: str
+    tts_enabled: bool = True

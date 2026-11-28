@@ -23,10 +23,10 @@ export async function fetchConfig() {
 }
 
 /** POST (optionally with FormData) to an API endpoint and return the JSON, or throw with the server's friendly message. */
-export async function postForm(url, body) {
+export async function postForm(url, body, headers = undefined) {
   let response;
   try {
-    response = await fetch(url, { method: "POST", body });
+    response = await fetch(url, { method: "POST", body, headers });
   } catch {
     throw new Error(NETWORK_ERROR);
   }
@@ -42,3 +42,23 @@ export async function postForm(url, body) {
 
 /** Kept for readability where a brief is requested. */
 export const postBrief = postForm;
+
+/** POST a JSON body and return the JSON response (same friendly errors as postForm). */
+export function postJson(url, data) {
+  return postForm(url, JSON.stringify(data), { "Content-Type": "application/json" });
+}
+
+/** POST a JSON body and return the response as a Blob (e.g. MP3 audio), or throw the server's friendly message. */
+export async function postJsonForBlob(url, data) {
+  let response;
+  try {
+    response = await fetch(url, { method: "POST", body: JSON.stringify(data), headers: { "Content-Type": "application/json" } });
+  } catch {
+    throw new Error(NETWORK_ERROR);
+  }
+  if (!response.ok) {
+    const detail = isJson(response) ? (await response.json()).detail : null;
+    throw new Error(typeof detail === "string" ? detail : `Request failed (HTTP ${response.status}).`);
+  }
+  return response.blob();
+}

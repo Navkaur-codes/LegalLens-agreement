@@ -39,12 +39,15 @@ OPENAPI_TAGS = [
     {"name": "Salary", "description": "CTC to estimated monthly in-hand pay."},
     {"name": "Compare", "description": "Compare two offer letters side by side."},
     {"name": "Chat", "description": "Ask a question about your document, answered with verified quotes."},
+    {"name": "Listen", "description": "The summary in English or Hindi, and as audio (gTTS)."},
 ]
 
 VALIDATION_MESSAGES = {
     "/api/compare": "Please choose two PDF files to compare.",
     "/api/chat": "Please choose a PDF file and type a question.",
     "/api/chat/sample": "Please type a question.",
+    "/api/translate": "Please choose English or Hindi, and send a summary of at most 2,000 characters.",
+    "/api/speech": "Please choose English or Hindi, and send text of at most 4,000 characters.",
 }
 
 
@@ -65,6 +68,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         settings.tool_rate_limit_requests, window, noun="salary or comparison requests"
     )
     app.state.chat_rate_limiter = RateLimiter(settings.chat_rate_limit_requests, window, noun="questions")
+    app.state.listen_rate_limiter = RateLimiter(
+        settings.listen_rate_limit_requests, window, noun="translation or audio requests"
+    )
     register_middleware(app, settings)
     logger.info("LLM mode: %s", settings.llm_mode)
 

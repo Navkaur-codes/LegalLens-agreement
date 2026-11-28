@@ -2,7 +2,7 @@
 
 > Understand your offer letter before you sign: a plain-language brief, an estimate of your monthly in-hand salary, a side-by-side comparison of two offers, and answers to your own questions. Every point links back to the page and exact text it came from.
 
-**Final project for the 6-week _Gen AI with Python_ training**: Python, FastAPI, Pydantic, Groq LLMs, prompt engineering and retrieval-augmented generation (RAG).
+**Final project for the 6-week _Gen AI with Python_ training**: Python, FastAPI, Pydantic, Groq LLMs, prompt engineering, retrieval-augmented generation (RAG) and text-to-speech (gTTS).
 
 > **Disclaimer:** LegalLens provides general legal information to help you understand your document. It is not legal advice and does not assess whether any clause is valid or enforceable. For decisions, consult a qualified lawyer or your HR team. Salary figures are estimates, not tax or financial advice.
 
@@ -25,6 +25,7 @@ Students and employees in India often sign job offers, internship offers, campus
 | **In-hand salary** | CTC → estimated monthly in-hand pay, a step-by-step breakdown, and every assumption listed | The LLM only **extracts** amounts with quotes; **Python does all the arithmetic** |
 | **Compare two offers** | Side-by-side table: pay, role, location, joining date, probation, notice, bond, non-compete, hours, leave | One extraction per offer, then a table built in Python. It shows differences and never says which offer is "better" |
 | **Ask your document** | Ask a question and get an answer with quotes checked against your PDF | **RAG**: chunk the document, retrieve the relevant chunks with BM25, and the LLM answers only from those |
+| **Listen in your language** | The summary and key terms in **English or Hindi (हिन्दी)**, read aloud, with an MP3 download | One LLM call translates the brief (English needs none); **gTTS** turns it into speech |
 | **Swagger API docs** | Interactive docs at **`/docs`** to try every endpoint | — |
 | **Demo without an API key** | **View sample brief**, **View sample comparison** and sample chat use fictional documents | No AI calls at all |
 
@@ -67,6 +68,7 @@ Open **http://localhost:8000** for the app and **http://localhost:8000/docs** fo
 | Brief | A fixed sample brief, with a "placeholder result" banner | A real brief for your file |
 | Salary / Compare | The fictional campus offer gets its own figures; other files get the sample agreement's figures | Real figures from your file |
 | Ask your document | Works on your file: quotes the best-matching sentence, without AI | The AI answers from the retrieved passages |
+| Hindi | A pre-written translation of the sample brief | The AI translates your brief |
 | Non-employment check | Not triggered | Declined with HTTP 422 |
 
 To turn on live mode, copy the example settings and add your key. **Never commit `.env`**; it is already in `.gitignore`.
@@ -77,7 +79,9 @@ copy .env.example .env            # macOS/Linux: cp .env.example .env
 
 Then set `LLM_MODE=groq` and `GROQ_API_KEY=<your key>` in `.env`, and restart the server. The app never switches from `groq` to `mock` silently. If the key is missing, it shows a clear error.
 
-**AI calls per action (live mode):** brief 1 · salary 1 · comparison 2 · each chat question 1. Each can add at most one repair retry if the AI returns invalid JSON.
+**AI calls per action (live mode):** brief 1 · salary 1 · comparison 2 · each chat question 1 · Hindi translation 1 (English 0). Each can add at most one repair retry if the AI returns invalid JSON.
+
+**Audio (both modes):** pressing *Play audio* sends the summary text, never the document, to Google's text-to-speech service through gTTS, so it needs internet access. Set `ENABLE_TTS=false` to turn audio off.
 
 ## How it works
 
@@ -129,13 +133,22 @@ The PDF is never stored, so the browser re-sends it with each question.
 
 Example questions: *What is the notice period?* · *Is there a service bond?* · *What happens if I leave before 36 months?* · *Can I do freelance work?* · *Is the internship remote?* · *Who owns the code I write?* A question the document doesn't cover (*Is there a gym?*) returns **"Not found in your document"**.
 
+### Listen in your language (`app/listen.py`, gTTS)
+
+1. **English** is the brief itself, so no request or AI call is needed.
+2. **Hindi:** `POST /api/translate` sends the brief's summary and key points (not the document) to the LLM, with rules to translate faithfully, keep names, dates and amounts exactly as written, and keep the neutral tone. Results are cached in the browser per language.
+3. **Audio:** `POST /api/speech` turns the text into an MP3 with gTTS: English with an Indian accent (`tld="co.in"`) and Hindi (`hi`). Punjabi was tried and removed, because machine translation into Punjabi was less reliable. gTTS normally fetches about 100 characters at a time from Google, one after another (~30 s for a summary). LegalLens speaks each sentence in parallel and joins the MP3 parts in order, which brings it down to about **3–6 s**.
+4. The MP3 is returned with `Cache-Control: no-store` and played from memory (`blob:` URL); nothing is saved on the server.
+
+Translations are machine translations. The English brief and the original document stay the reference, and the page says so.
+
 ## Testing
 
 ### Automated tests
 
 ```bash
-pytest --cov           # 131 backend tests, ~99% coverage (CI fails below 95%)
-npm test               # 22 frontend unit tests (Node's built-in runner, no dependencies)
+pytest --cov           # 151 backend tests, ~99% coverage (CI fails below 95%)
+npm test               # 27 frontend unit tests (Node's built-in runner, no dependencies)
 ruff check .           # lint, including bandit security rules
 ruff format --check .  # formatting
 ```
@@ -146,6 +159,7 @@ All tests use mock or fake LLM clients and make **no network calls**. They cover
 - **Amount parsing:** `6,00,000`, `1.5 lakh`, `12 LPA`, `25k`
 - BM25 chunking and retrieval
 - The comparison table
+- **Translation and audio:** English needs no AI call, mock and Groq translations, a fake gTTS (no network), parallel speech joined in the right order, the audio switch
 - **Every endpoint,** including that the sample endpoints never call the AI
 - Rate limits, Swagger and its CSP
 - **The Groq client:** JSON mode, the repair retry, error messages
@@ -186,7 +200,8 @@ GitHub Actions runs the same checks on every push (`.github/workflows/ci.yml`).
 
 **Demo tips:**
 - **Rate limit:** Groq's free tier limits requests per minute, so leave a few seconds between AI actions, especially before a comparison (2 calls). If the limit is hit, the app shows "The AI service is busy right now".
-- **Backup:** keep mock mode ready in case the internet or the AI service is unavailable.
+- **Backup:** keep mock mode ready in case the internet or the AI service is unavailable. Audio always needs internet (gTTS).
+- **Audio check (28 Nov 2026):** English and Hindi audio for the sample brief were generated in 3–6 s each.
 
 ## API
 
@@ -202,8 +217,10 @@ Interactive docs: **`/docs`** (Swagger UI) · schema: `/openapi.json` · set `EN
 | `POST` | `/api/chat` | `file`, `question` (≤ 500 chars) | Answer with verified citations |
 | `POST` | `/api/brief/sample`, `/api/salary/sample`, `/api/compare/sample` | — | Fictional samples. **Never call the AI.** |
 | `POST` | `/api/chat/sample` | `question` | Ask about the fictional agreement. **Never calls the AI.** |
+| `POST` | `/api/translate` | JSON `language` (`en`/`hi`), `summary`, `key_points` | The summary in that language (English: no AI call) |
+| `POST` | `/api/speech` | JSON `language`, `text` (≤ 4,000 chars) | MP3 audio (`audio/mpeg`) made with gTTS |
 
-**Rate limits** per IP, per 10 minutes: 5 briefs · 5 salary or comparison requests (shared) · 20 chat questions.
+**Rate limits** per IP, per 10 minutes: 5 briefs · 5 salary or comparison requests (shared) · 20 chat questions · 20 translation or audio requests (shared).
 
 **Errors** always look like `{"detail": "<friendly message>"}`:
 
@@ -215,7 +232,8 @@ Interactive docs: **`/docs`** (Swagger UI) · schema: `/openapi.json` · set `EN
 | 422 | Scanned or non-employment document |
 | 429 | Rate limit reached |
 | 502 | The AI is busy or failed |
-| 503 | Live mode without a key, or a sample is unavailable |
+| 502 | The audio service (Google text-to-speech) is unavailable |
+| 503 | Live mode without a key, audio turned off, or a sample is unavailable |
 
 ## Tech stack
 
@@ -226,6 +244,7 @@ Interactive docs: **`/docs`** (Swagger UI) · schema: `/openapi.json` · set `EN
 | AI | **Groq** (`openai/gpt-oss-120b`, configurable), JSON mode, low temperature |
 | Validation | **Pydantic v2**, pydantic-settings |
 | Retrieval | BM25 in pure Python (no vector database needed for documents of 10 pages or fewer) |
+| Speech | **gTTS** (Google text-to-speech), parallel per sentence |
 | Frontend | HTML, CSS, vanilla JS (ES modules, no build step) |
 | Quality | pytest, Node's test runner, **ruff**, GitHub Actions CI |
 
@@ -244,6 +263,7 @@ app/
   salary.py         CTC → in-hand calculator (pure Python, TaxRules)
   compare.py        Side-by-side comparison rows, Indian number formatting
   chat.py           Chunking, BM25 retrieval, chat answer models
+  listen.py         Translation request/response models, gTTS speech (parallel per sentence)
   prompts.py        System prompts (brief, facts, chat), delimiting, repair prompt
   llm_client.py     Mock and Groq versions of each AI task (shared client, one repair retry)
   grounding.py      Quote normalisation and verification
@@ -254,10 +274,11 @@ app/
 static/
   index.html · styles.css
   js/  main.js (wiring) · api.js · dom.js · tabs.js · brief.js and offers.js (pure helpers, unit-tested)
-       render.js · action-plan.js · source.js · salary.js · chat.js · compare.js
+       listen-text.js (pure helpers) · render.js · action-plan.js · source.js · salary.js · chat.js
+       compare.js · listen.js
 samples/
   sample_agreement.pdf · sample_campus_offer.pdf      fictional demo documents
-  sample_brief.json · mock_*.json                     demo brief and mock AI outputs
+  sample_brief.json · mock_*.json                     demo brief, mock AI outputs and translations
   test_documents/                                     fictional PDFs for manual testing
 scripts/
   make_sample_pdf.py · make_sample_brief.py · make_test_documents.py
@@ -274,6 +295,7 @@ tests/
 - **Limits before any AI call** (size, pages, characters, question length) and per-IP rate limits for each feature.
 - **Safe rendering** with `textContent`. A strict Content-Security-Policy (`default-src 'self'`) covers the app; only `/docs` may load Swagger's CDN assets.
 - **Prompt-injection defences:** delimited document text, a "treat as data" rule in every prompt, strict output schemas, and server-side verification of every quote.
+- **Audio privacy:** only the short summary text goes to Google's text-to-speech service; the document never does. The page says so next to the Play button, and `ENABLE_TTS=false` turns audio off.
 
 ## Limitations
 
@@ -285,6 +307,7 @@ tests/
   - It assumes professional tax of ₹2,400.
   - Tax slabs change; update `TaxRules` when they do.
 - **BM25 matches words, not meaning,** so a question phrased very differently from the document may retrieve the wrong passage. Embedding search (for example LangChain + FAISS) is a possible upgrade.
+- **Translations are machine-made.** Hindi text may read slightly unnaturally; the English brief is the reference.
 - **AI can make mistakes.** Verification confirms that quotes exist, not that explanations are correct.
 - **Rate limits are kept in memory:** they apply per server instance and reset on restart.
 

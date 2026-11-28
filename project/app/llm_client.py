@@ -3,8 +3,10 @@
 * BriefGenerator  - the four-tab brief
 * FactsExtractor  - key terms and pay amounts for the salary estimate and the comparison
 * ChatAnswerer    - answers a question from retrieved document chunks
+* Translator      - translates the brief's summary into Hindi
 """
 
+import json
 import logging
 from collections.abc import Callable
 from functools import lru_cache
@@ -16,11 +18,25 @@ from fastapi import Depends
 from pydantic import ValidationError
 
 from app.chat import NOT_FOUND_ANSWER, Chunk, LLMChatAnswer, best_sentence
-from app.config import MOCK_FACTS_A_PATH, MOCK_FACTS_B_PATH, MOCK_LLM_OUTPUT_PATH, Settings, get_settings
+from app.config import (
+    MOCK_FACTS_A_PATH,
+    MOCK_FACTS_B_PATH,
+    MOCK_LLM_OUTPUT_PATH,
+    MOCK_TRANSLATIONS_PATH,
+    Settings,
+    get_settings,
+)
 from app.errors import LLMServiceError
 from app.grounding import normalize
+from app.listen import LLMTranslation
 from app.offer_facts import LLMOfferFacts
-from app.prompts import build_chat_messages, build_facts_messages, build_messages, build_repair_message
+from app.prompts import (
+    build_chat_messages,
+    build_facts_messages,
+    build_messages,
+    build_repair_message,
+    build_translate_messages,
+)
 from app.schemas import CitedSource, LLMBrief
 
 logger = logging.getLogger(__name__)
@@ -48,6 +64,12 @@ class ChatAnswerer(Protocol):
     is_mock: bool
 
     def answer(self, question: str, excerpts: list[Chunk]) -> LLMChatAnswer: ...
+
+
+class Translator(Protocol):
+    is_mock: bool
+
+    def translate(self, language: str, summary: str, key_points: list[str], disclaimer: str) -> LLMTranslation: ...
 
 
 def parse_brief(raw: str) -> LLMBrief:
@@ -115,6 +137,21 @@ class MockChatAnswerer:
         )
 
 
+@lru_cache(maxsize=2)
+def load_translations(path: Path) -> dict[str, LLMTranslation]:
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    return {language: LLMTranslation.model_validate(value) for language, value in raw.items()}
+
+
+class MockTranslator:
+    """Returns a pre-written translation of the fictional sample brief. Makes no network calls."""
+
+    is_mock = True
+
+    def translate(self, language: str, summary: str, key_points: list[str], disclaimer: str) -> LLMTranslation:
+        return load_translations(MOCK_TRANSLATIONS_PATH)[language]
+
+
 class GroqJsonClient:
     """One Groq JSON-mode chat completion per task, with at most one repair retry on invalid output."""
 
@@ -180,6 +217,12 @@ class GroqChatAnswerer(GroqJsonClient):
         return self._complete_validated(messages, LLMChatAnswer.model_validate_json)
 
 
+class GroqTranslator(GroqJsonClient):
+    def translate(self, language: str, summary: str, key_points: list[str], disclaimer: str) -> LLMTranslation:
+        messages = build_translate_messages(language, summary, key_points, disclaimer)
+        return self._complete_validated(messages, LLMTranslation.model_validate_json)
+
+
 def _use_groq(settings: Settings) -> bool:
     """True in live mode. Never falls back silently from groq to mock."""
     if settings.llm_mode != "groq":
@@ -199,3 +242,7 @@ def get_facts_extractor(settings: Settings = Depends(get_settings)) -> FactsExtr
 
 def get_chat_answerer(settings: Settings = Depends(get_settings)) -> ChatAnswerer:
     return GroqChatAnswerer(settings) if _use_groq(settings) else MockChatAnswerer()
+
+
+def get_translator(settings: Settings = Depends(get_settings)) -> Translator:
+    return GroqTranslator(settings) if _use_groq(settings) else MockTranslator()

@@ -16,7 +16,7 @@ MULTIPART_OVERHEAD_BYTES = 64 * 1024
 
 SECURITY_HEADERS = {
     "Content-Security-Policy": (
-        "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+        "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; "
         "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
     ),
     "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
@@ -69,4 +69,8 @@ def register_middleware(app: FastAPI, settings: Settings) -> None:
         response.headers.update(SECURITY_HEADERS)
         if request.url.path in DOCS_PATHS:
             response.headers["Content-Security-Policy"] = DOCS_CSP
+        if not request.url.path.startswith("/api/"):
+            # Frontend files: the browser must re-check them on every load (a cheap 304 via ETag), so an updated
+            # index.html is never paired with an old cached main.js.
+            response.headers.setdefault("Cache-Control", "no-cache")
         return response

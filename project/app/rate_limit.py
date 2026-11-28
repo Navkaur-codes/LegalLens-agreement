@@ -71,3 +71,8 @@ def enforce_tool_rate_limit(request: Request) -> None:
 def enforce_chat_rate_limit(request: Request) -> None:
     """FastAPI dependency for chat questions."""
     request.app.state.chat_rate_limiter.check(_client_ip(request))
+
+
+def enforce_listen_rate_limit(request: Request) -> None:
+    """FastAPI dependency for translations and read-aloud audio."""
+    request.app.state.listen_rate_limiter.check(_client_ip(request))

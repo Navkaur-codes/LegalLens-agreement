@@ -44,6 +44,7 @@ def test_config_matches_settings(client, settings):
         "max_question_chars": settings.max_question_chars,
         "max_chars": settings.max_chars,
         "llm_mode": "mock",
+        "tts_enabled": True,
     }
 
 

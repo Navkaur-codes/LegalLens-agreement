@@ -5,28 +5,45 @@ import time
 from functools import lru_cache
 from pathlib import Path, PurePath
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
 from pydantic import ValidationError
 
 from app.chat import ChatResponse
 from app.compare import ComparisonResponse
 from app.config import SAMPLE_BRIEF_PATH, SAMPLE_OFFER_B_PATH, SAMPLE_PDF_PATH, Settings, get_settings
-from app.errors import InvalidQuestionError, SampleUnavailableError
+from app.errors import InvalidQuestionError, LegalLensError, SampleUnavailableError
+from app.listen import (
+    LANGUAGE_NAMES,
+    TRANSLATION_NOTE,
+    GttsSynthesizer,
+    ListenText,
+    SpeechRequest,
+    SpeechSynthesizer,
+    TranslateRequest,
+    english_text,
+)
 from app.llm_client import (
     BriefGenerator,
     ChatAnswerer,
     FactsExtractor,
     MockChatAnswerer,
     MockFactsExtractor,
+    Translator,
     get_brief_generator,
     get_chat_answerer,
     get_facts_extractor,
+    get_translator,
 )
 from app.pdf_extractor import ExtractedDocument, extract_pdf
 from app.pipeline import answer_question, build_brief, build_offer_comparison, build_salary_report
-from app.rate_limit import enforce_chat_rate_limit, enforce_rate_limit, enforce_tool_rate_limit
+from app.rate_limit import (
+    enforce_chat_rate_limit,
+    enforce_listen_rate_limit,
+    enforce_rate_limit,
+    enforce_tool_rate_limit,
+)
 from app.salary import SalaryResponse
-from app.schemas import BriefResponse, ClientConfig
+from app.schemas import DISCLAIMER, BriefResponse, ClientConfig
 
 logger = logging.getLogger(__name__)
 
@@ -78,6 +95,7 @@ def client_config(settings: Settings = Depends(get_settings)) -> ClientConfig:
         max_chars=settings.max_chars,
         max_question_chars=settings.max_question_chars,
         llm_mode=settings.llm_mode,
+        tts_enabled=settings.enable_tts,
     )
 
 
@@ -212,3 +230,47 @@ def sample_chat(
     question = _clean_question(question, settings)
     document = _read_sample(SAMPLE_PDF_PATH, settings)
     return answer_question(document, question, MockChatAnswerer(), is_demo=True)
+
+
+# ---------- Listen (translation + read-aloud) ----------
+
+
+def get_speech_synthesizer(settings: Settings = Depends(get_settings)) -> SpeechSynthesizer:
+    if not settings.enable_tts:
+        raise LegalLensError("Audio is turned off on this server.", 503)
+    return GttsSynthesizer()
+
+
+@router.post(
+    "/translate", response_model=ListenText, dependencies=[Depends(enforce_listen_rate_limit)], tags=["Listen"]
+)
+def translate_summary(request: TranslateRequest, translator: Translator = Depends(get_translator)) -> ListenText:
+    """The brief's summary and key terms in English (no AI call) or translated into Hindi (one AI call)."""
+    if request.language == "en":
+        return english_text(request)
+    result = translator.translate(request.language, request.summary, request.key_points, DISCLAIMER)
+    logger.info("summary translated language=%s points=%d", request.language, len(result.key_points))
+    return ListenText(
+        language=request.language,
+        language_name=LANGUAGE_NAMES[request.language],
+        summary=result.summary,
+        key_points=result.key_points,
+        disclaimer=result.disclaimer,
+        is_translation=True,
+        is_mock=translator.is_mock,
+        note=TRANSLATION_NOTE,
+    )
+
+
+@router.post(
+    "/speech",
+    response_class=Response,
+    dependencies=[Depends(enforce_listen_rate_limit)],
+    tags=["Listen"],
+    responses={200: {"content": {"audio/mpeg": {}}, "description": "MP3 audio"}},
+)
+def speech(request: SpeechRequest, synthesizer: SpeechSynthesizer = Depends(get_speech_synthesizer)) -> Response:
+    """Read text aloud with gTTS and return an MP3. Only this text is sent to Google; nothing is stored."""
+    audio = synthesizer.synthesize(request.text, request.language)
+    logger.info("speech generated language=%s chars=%d bytes=%d", request.language, len(request.text), len(audio))
+    return Response(content=audio, media_type="audio/mpeg", headers={"Cache-Control": "no-store"})

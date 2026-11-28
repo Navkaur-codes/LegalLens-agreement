@@ -168,7 +168,7 @@ svg { flex-shrink: 0; }
 /* ---------------- Features & trust ---------------- */
 .features {
   list-style: none; padding: 0; margin: -48px 0 0; position: relative;
-  display: grid; gap: 18px; grid-template-columns: repeat(3, 1fr);
+  display: grid; gap: 18px; grid-template-columns: repeat(4, 1fr);
 }
 .feature { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
 .feature h2 { font-family: var(--serif); font-size: 1.15rem; margin: 14px 0 6px; }
@@ -399,6 +399,17 @@ progress::-moz-progress-bar { background: var(--green); border-radius: 999px; }
   border: 1px solid var(--line-strong); border-radius: 999px; padding: 5px 12px;
 }
 .chip:hover { border-color: var(--navy-900); background: var(--canvas); }
+
+/* ---------------- Listen card (Overview) ---------------- */
+.listen-card { margin-top: 22px; border-top: 4px solid var(--navy-700); }
+.lang-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+.lang-btn[aria-pressed="true"] { background: var(--navy-900); border-color: var(--navy-900); color: #fff; }
+.listen-text { margin-top: 10px; padding: 14px 16px; background: var(--canvas); border-radius: var(--radius-sm); }
+.listen-text .summary { line-height: 1.75; }
+.listen-text .note-list { margin-bottom: 10px; }
+.listen-disclaimer { font-size: 0.86rem; color: var(--muted); margin: 0; }
+.listen-actions { margin-top: 12px; }
+.listen-card audio { width: 100%; margin-top: 12px; }
 
 /* ---------------- Compare view ---------------- */
 .compare-body { margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }

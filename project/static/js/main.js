@@ -6,6 +6,7 @@ import { copyQuestions } from "./action-plan.js";
 import { fetchConfig, postBrief, postForm } from "./api.js";
 import { resetChat, setupChat } from "./chat.js";
 import { setupCompare } from "./compare.js";
+import { resetListen, setAudioEnabled, setupListen } from "./listen.js";
 import { $ } from "./dom.js";
 import { renderBrief } from "./render.js";
 import { clearSalary, renderSalary } from "./salary.js";
@@ -47,6 +48,7 @@ async function loadLimits() {
     if (value !== undefined) node.textContent = Number(value).toLocaleString("en-IN");
   }
   $("mock-notice").hidden = state.limits.llm_mode !== "mock";
+  setAudioEnabled(state.limits.tts_enabled !== false);
 }
 
 /* ---------- File selection ---------- */
@@ -133,6 +135,7 @@ async function requestBrief(url, body) {
     clearSalary();
     state.salaryRequested = false;
     resetChat(state.briefFile, state.brief.is_demo);
+    resetListen(state.brief);
     showView("results");
     $("results-title").focus({ preventScroll: true });
   } catch (error) {
@@ -190,6 +193,7 @@ function init() {
   setupTabs();
   setupChat();
   setupCompare();
+  setupListen();
   document.addEventListener("tab-selected", (event) => {
     if (event.target.id === "tab-salary") loadSalary();
   });
