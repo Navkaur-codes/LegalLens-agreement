@@ -144,7 +144,7 @@ def test_stated_ctc_is_used_when_there_is_no_breakdown():
     assert estimate.basis == "stated_ctc"
     assert estimate.annual_fixed_pay == 1200000
     assert estimate.annual_income_tax == income_tax(1200000 - DEFAULT_RULES.standard_deduction)
-    assert any("PF is not mentioned" in note for note in estimate.assumptions)
+    assert any("No PF amount or basic salary is stated" in note for note in estimate.assumptions)
 
 
 def test_stated_ctc_that_differs_from_components_is_flagged():

@@ -6,6 +6,12 @@
       "runtimeExecutable": "project/.venv/Scripts/python.exe",
       "runtimeArgs": ["-m", "uvicorn", "app.main:app", "--app-dir", "project", "--port", "8000"],
       "port": 8000
+    },
+    {
+      "name": "diary",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8765", "--bind", "127.0.0.1", "--directory", "diary"],
+      "port": 8765
     }
   ]
 }

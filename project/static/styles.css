@@ -352,9 +352,10 @@ svg { flex-shrink: 0; }
   padding: 6px 10px; border-radius: var(--radius-sm); cursor: pointer; text-decoration: none;
 }
 .nav-link:hover { color: #fff; background: rgb(255 255 255 / 8%); }
-.compare-cta { margin: 14px 0 0; color: #eedfd9; font-size: 0.95rem; }
+/* Sits inside the white upload card: soft maroon text and a deeper maroon link, both readable on white. */
+.compare-cta { margin: 14px 0 0; padding-top: 12px; border-top: 1px dashed var(--line-strong); color: var(--navy-700); font-size: 0.95rem; }
 .link-button {
-  font: inherit; font-weight: 650; color: var(--gold); background: none; border: 0; padding: 0; cursor: pointer;
+  font: inherit; font-weight: 650; color: var(--navy-900); background: none; border: 0; padding: 0; cursor: pointer;
   text-decoration: underline; text-underline-offset: 3px; border-radius: 4px;
 }
 .status-line { color: var(--muted); font-size: 0.93rem; margin: 0 0 10px; }

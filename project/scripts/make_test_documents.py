@@ -10,6 +10,7 @@ import pymupdf
 
 from app.config import SAMPLE_OFFER_B_PATH, SAMPLES_DIR
 from scripts.make_sample_pdf import build_html, render_pdf
+from scripts.more_test_documents import MORE_DOCUMENTS
 
 OUT_DIR = SAMPLES_DIR / "test_documents"
 
@@ -257,6 +258,7 @@ def main() -> None:
         "08_password_protected.pdf": password_protected(job_offer),
         "09_not_a_pdf.txt": b"This is a plain text file, not a PDF. LegalLens should ask for a PDF.\n",
     }
+    files.update({name: render_pdf(document_html) for name, document_html in MORE_DOCUMENTS.items()})
     for name, data in files.items():
         (OUT_DIR / name).write_bytes(data)
     shutil.copyfile(SAMPLE_OFFER_B_PATH, OUT_DIR / "03_campus_placement_offer.pdf")

@@ -128,7 +128,7 @@ flowchart LR
 |---|---|
 | Fixed pay | Verified basic + HRA + allowances. If there is no breakdown, the verified stated CTC is used and that assumption is shown |
 | Not in the monthly figure | Employer PF, gratuity, insurance, variable pay, one-time bonuses (shown separately) |
-| Your PF | Equal to the employer's PF if stated, else 12% of basic, else "not mentioned" |
+| Your PF | Equal to the employer's PF if stated, else 12% of basic; if neither amount is stated, none is deducted (and the estimate says so) |
 | Professional tax | ₹2,400 a year (varies by state) |
 | Income tax | New regime, FY 2025-26 slabs: ₹75,000 standard deduction, section 87A rebate up to ₹12 lakh taxable income (with marginal relief), 4% cess |
 | In-hand per month | (fixed pay − your PF − professional tax − income tax) ÷ 12 |
@@ -195,6 +195,13 @@ GitHub Actions runs the same checks on every push (`.github/workflows/ci.yml`).
 | `07_too_many_pages.pdf` | 12 pages | 413: over the 10-page limit |
 | `08_password_protected.pdf` | Locked with the test password `test123` | 400: password-protected |
 | `09_not_a_pdf.txt` | Plain text | 400: "Please upload a PDF file" |
+| `10_startup_offer_monthly_esop.pdf` | Start-up offer: salary stated **per month**, 2,000 ESOPs, joining bonus with claw-back, relocation | Monthly amounts annualised; ESOPs left out as "type of pay unclear"; one-time payments |
+| `11_summer_internship_deposit_ppo.pdf` | 3-month internship, ₹15,000/month, **refundable deposit paid by the intern**, conditional PPO | Internship detection, stipend estimate, an unusual clause to review |
+| `12_campus_letter_of_intent_lpa.pdf` | Campus **Letter of Intent** ("not an offer of employment"), CTC "INR 4.5 LPA", bond "INR 1 lakh", joining date not stated | "LPA" and "lakh" amounts, missing information |
+| `13_bpo_appointment_night_shift.pdf` | BPO appointment: **₹** amounts per month, night shifts, variable incentive, salary deducted for notice shortfall | "₹" amounts, variable pay kept out of monthly pay |
+| `14_senior_offer_high_tax.pdf` | Senior offer, CTC ₹42,00,000 with full breakdown | Income tax in the **30% slab** |
+| `15_not_employment_business_nda.pdf` | A business NDA between two companies | Declined as not an employment document (live mode) |
+| `16_long_agreement_near_limits.pdf` | 6 pages, ~14,600 characters of clauses and policies | Chunking and retrieval on a long document |
 
 **Expected salary results** (computed by `app/salary.py` from the amounts in each document):
 
@@ -204,6 +211,11 @@ GitHub Actions runs the same checks on every push (`.github/workflows/ci.yml`).
 | 02 | Stipend | — | — | **₹30,000** (before any TDS) |
 | 03 | Full breakdown | ₹13,60,860 | ₹0 (87A rebate) | **₹88,800** + ₹25,000/month internship stipend |
 | 04 | CTC only | ₹6,50,000 | ₹0 | **₹53,967** (PF not stated; breakdown missing) |
+| 10 | Monthly breakdown | ₹13,39,200 | ₹0 (87A rebate) | **₹98,200** + ₹1,30,000 one-time; ESOPs not used |
+| 11 | Stipend | — | — | **₹15,000** |
+| 12 | CTC only ("4.5 LPA") | ₹4,50,000 | ₹0 | **₹37,300** + ₹15,000/month training stipend |
+| 13 | Monthly salary + allowance | ₹3,24,000 | ₹0 | **₹23,800** (PF and ESI amounts not stated, so real pay is lower) |
+| 14 | Full breakdown | ₹42,00,000 | ₹6,53,640 | **₹2,26,030** |
 
 **Live check (Groq, 28 Nov 2026):**
 - **01 (brief):** a real brief with 19/19 sources verified, no banned words, and the referenced-but-missing data protection policy flagged.

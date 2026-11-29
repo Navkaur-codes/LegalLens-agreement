@@ -166,7 +166,10 @@ def estimate_salary(facts: VerifiedOfferFacts, rules: TaxRules = DEFAULT_RULES) 
         assumptions.append(f"Your PF contribution is assumed at {rules.employee_pf_rate:.0%} of basic salary.")
     else:
         employee_pf = 0.0
-        assumptions.append("PF is not mentioned. If PF is deducted, your in-hand pay will be lower.")
+        assumptions.append(
+            "No PF amount or basic salary is stated, so PF is not deducted in this estimate. "
+            "If PF is deducted, your in-hand pay will be lower."
+        )
 
     professional_tax = rules.professional_tax
     assumptions.append(f"Professional tax is assumed at {_inr(professional_tax)} a year; it depends on your state.")
